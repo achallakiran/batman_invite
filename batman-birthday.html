@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Kaustubh's 4th Birthday — Gotham Calling</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none;}
+
+/* ══ INTRO ══ */
+#intro{
+  position:fixed;inset:0;z-index:200;
+  background:radial-gradient(ellipse at 50% 35%,#1a0006 0%,#030001 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:18px;padding:24px;
+}
+#ic{position:absolute;inset:0;width:100%;height:100%;z-index:-1;}
+
+.bat-halo{
+  position:relative;width:min(180px,40vw);height:min(180px,40vw);
+  display:flex;align-items:center;justify-content:center;
+}
+.bat-halo::before{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,195,45,.22) 28%,rgba(255,95,0,.08) 62%,transparent 75%);
+  animation:halopulse 2.6s ease-in-out infinite;
+}
+@keyframes halopulse{0%,100%{transform:scale(1);opacity:.65;}50%{transform:scale(1.1);opacity:1;}}
+.bat-halo svg{width:70%;height:70%;filter:drop-shadow(0 0 14px #ff9000);}
+
+.title-wrap h1{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(17px,5vw,44px);
+  color:#ffe066;line-height:1.3;letter-spacing:2px;text-align:center;
+  text-shadow:0 0 22px #ff8800,0 0 55px rgba(255,75,0,.45);
+  animation:titleflick 5.5s ease-in-out infinite;
+}
+@keyframes titleflick{0%,100%{opacity:1;}87%{opacity:1;}89%{opacity:.55;}91%{opacity:1;}94%{opacity:.8;}96%{opacity:1;}}
+
+.invite-card{
+  border:1px solid rgba(255,195,55,.27);background:rgba(0,0,0,.68);
+  padding:14px 22px;text-align:center;
+  font-family:'Cinzel',serif;font-size:clamp(11px,2.3vw,15px);
+  color:#d0ad65;line-height:1.95;
+  box-shadow:0 0 26px rgba(255,115,0,.11),inset 0 0 22px rgba(0,0,0,.45);
+  max-width:490px;width:100%;
+}
+.invite-card strong{color:#ffe066;text-shadow:0 0 8px rgba(255,195,0,.35);}
+
+.play-btn{
+  font-family:'Cinzel',serif;font-weight:700;
+  font-size:clamp(12px,2.5vw,16px);letter-spacing:3px;padding:13px 42px;
+  background:transparent;border:2px solid #ffe066;color:#ffe066;
+  cursor:pointer;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);
+  text-shadow:0 0 9px #ffe066;box-shadow:0 0 20px rgba(255,195,0,.16);transition:all .25s;
+}
+.play-btn:hover,.play-btn:active{background:rgba(255,195,0,.1);box-shadow:0 0 40px rgba(255,195,0,.38);}
+
+/* ══ GAME ══ */
+#gc{display:block;width:100%;height:100%;}
+
+/* ══ CONTROLS ══ */
+#ctrls{
+  position:fixed;bottom:0;left:0;right:0;
+  display:none;justify-content:space-between;align-items:flex-end;
+  padding:12px 18px 26px;z-index:60;pointer-events:none;
+}
+#ctrls.show{display:flex;}
+.dpad{display:flex;gap:9px;pointer-events:all;}
+
+/* Button base */
+.cb{
+  width:62px;height:62px;border-radius:50%;
+  background:rgba(14,2,2,.78);
+  border:2px solid rgba(255,195,75,.35);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;user-select:none;-webkit-user-select:none;pointer-events:all;
+  backdrop-filter:blur(10px);transition:background .12s,box-shadow .12s;
+  box-shadow:0 0 12px rgba(255,120,0,.09),inset 0 1px 0 rgba(255,200,100,.08);
+  position:relative;overflow:hidden;
+}
+.cb::before{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,rgba(255,200,80,.07),transparent 65%);
+}
+.cb:active,.cb.active{
+  background:rgba(255,170,0,.18);
+  box-shadow:0 0 20px rgba(255,170,0,.3),inset 0 1px 0 rgba(255,220,100,.15);
+}
+.cb svg{width:26px;height:26px;fill:none;stroke:#e8c060;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+.cb.wide{width:62px;}
+
+/* Grapple button gets hook icon */
+#bg svg{stroke:#d4a840;}
+
+/* ══ HINT ══ */
+#hint{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;
+  color:rgba(255,185,65,.48);text-align:center;pointer-events:none;
+  z-index:55;display:none;animation:blink 3.2s ease-in-out infinite;white-space:nowrap;
+}
+@keyframes blink{0%,100%{opacity:0;}50%{opacity:1;}}
+
+/* ══ MUTE ══ */
+#muteBtn{
+  position:fixed;top:12px;right:12px;z-index:70;
+  background:rgba(0,0,0,.6);border:1px solid rgba(255,185,60,.22);
+  padding:6px 10px;cursor:pointer;display:none;
+}
+#muteBtn.show{display:flex;align-items:center;gap:6px;}
+#muteBtn svg{width:14px;height:14px;fill:none;stroke:rgba(255,185,60,.6);stroke-width:2;stroke-linecap:round;}
+#muteBtn span{font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;color:rgba(255,185,60,.6);}
+</style>
+</head>
+<body>
+
+<!-- ══════════ INTRO ══════════ -->
+<div id="intro">
+  <canvas id="ic"></canvas>
+  <div class="bat-halo">
+    <svg viewBox="0 0 100 55" fill="#ffe066">
+      <path d="M50 14C42 4,22 0,10 10C22 10,27 20,21 30C16 24,4 24,0 34C12 29,22 34,27 44C37 34,46 39,50 33C54 39,63 34,73 44C78 34,88 29,100 34C96 24,84 24,79 30C73 20,78 10,90 10C78 0,58 4,50 14Z"/>
+    </svg>
+  </div>
+  <div class="title-wrap">
+    <h1>Kaustubh's 4th Birthday</h1>
+  </div>
+  <div class="invite-card">
+    Batman is calling all heroes to Gotham's finest celebration<br><br>
+    <strong>Brigade Cornerstone Utopia</strong><br>
+    <strong>Clubhouse &nbsp;·&nbsp; 5 PM Onwards</strong>
+  </div>
+  <button class="play-btn" id="play-btn">ENTER GOTHAM</button>
+</div>
+
+<!-- ══════════ GAME ══════════ -->
+<canvas id="gc"></canvas>
+
+<button id="muteBtn">
+  <svg id="muteIcon" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+  <span>SOUND</span>
+</button>
+
+<div id="hint">ARROW KEYS / WASD — MOVE &nbsp;·&nbsp; SPACE — JUMP &nbsp;·&nbsp; G — GRAPPLE</div>
+
+<div id="ctrls">
+  <!-- Left / Right -->
+  <div class="dpad">
+    <div class="cb" id="bl">
+      <!-- Left chevron -->
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="cb" id="br">
+      <!-- Right chevron -->
+      <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+  </div>
+  <!-- Grapple / Jump -->
+  <div class="dpad">
+    <div class="cb" id="bg">
+      <!-- Hook / grapple icon -->
+      <svg viewBox="0 0 24 24" stroke="#d4a840">
+        <path d="M12 3 L12 14"/>
+        <path d="M12 14 Q12 19 17 19"/>
+        <path d="M15 17 L17 19 L15 21"/>
+        <line x1="9" y1="3" x2="15" y2="3"/>
+      </svg>
+    </div>
+    <div class="cb" id="bj">
+      <!-- Up arrow with bar -->
+      <svg viewBox="0 0 24 24">
+        <line x1="12" y1="18" x2="12" y2="8"/>
+        <polyline points="8 12 12 7 16 12"/>
+        <line x1="7" y1="20" x2="17" y2="20"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════
+//  INTRO CANVAS  (floating bats + sparse stars)
+// ═══════════════════════════════════
+const ic = document.getElementById('ic');
+const ictx = ic.getContext('2d');
+let IW, IH;
+function resIC(){ IW = ic.width = innerWidth; IH = ic.height = innerHeight; }
+resIC(); window.addEventListener('resize', resIC);
+
+// Draw the batman silhouette path
+function batPath(ctx, cx, cy, sz, alpha, col) {
+  if (alpha <= 0) return;
+  const r = sz * 0.018;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = col || '#ffe066';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 15*r);
+  ctx.bezierCurveTo(cx-18*r, cy-22*r, cx-42*r, cy-18*r, cx-50*r, cy-3*r);
+  ctx.bezierCurveTo(cx-40*r, cy-3*r, cx-28*r, cy+2*r,  cx-22*r, cy+13*r);
+  ctx.bezierCurveTo(cx-14*r, cy+7*r,  cx-4*r,  cy+10*r, cx,      cy+5*r);
+  ctx.bezierCurveTo(cx+4*r,  cy+10*r, cx+14*r, cy+7*r,  cx+22*r, cy+13*r);
+  ctx.bezierCurveTo(cx+28*r, cy+2*r,  cx+40*r, cy-3*r,  cx+50*r, cy-3*r);
+  ctx.bezierCurveTo(cx+42*r, cy-18*r, cx+18*r, cy-22*r, cx,      cy-15*r);
+  ctx.fill();
+  ctx.restore();
+}
+
+const iParticles = Array.from({length: 11}, () => ({
+  x: Math.random(), y: Math.random() - .1,
+  vx: (Math.random() - .5) * .001, vy: .0004 + Math.random() * .0006,
+  sz: 14 + Math.random() * 22, ph: Math.random() * 6.28
+}));
+let iT = 0, iRun = true;
+(function animI() {
+  if (!iRun) return; iT++;
+  ictx.clearRect(0, 0, IW, IH);
+  // sparse stars
+  for (let i = 0; i < 50; i++) {
+    const sx = (i * 181) % IW, sy = (i * 97) % (IH * .55);
+    ictx.fillStyle = `rgba(255,225,155,${.04 + .18 * Math.abs(Math.sin(i + iT * .02))})`;
+    ictx.fillRect(sx, sy, 1, 1);
+  }
+  // floating bats
+  iParticles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.y > 1.1) { p.y = -.1; p.x = Math.random(); }
+    if (p.x < -.05) p.x = 1.05; if (p.x > 1.05) p.x = -.05;
+    batPath(ictx, p.x * IW, p.y * IH, p.sz, .06 + .1 * Math.abs(Math.sin(iT * .02 + p.ph)), '#ffbb33');
+  });
+  requestAnimationFrame(animI);
+}());
+
+// ═══════════════════════════════════
+//  AUDIO ENGINE
+// ═══════════════════════════════════
+let AC = null, MAST = null, RV = null, muted = false, musicTimer = null;
+
+function mkReverb(ac) {
+  const cv = ac.createConvolver();
+  const ln = ac.sampleRate * 3;
+  const buf = ac.createBuffer(2, ln, ac.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < ln; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/ln, 2.8);
+  }
+  cv.buffer = buf; return cv;
+}
+
+function pNote(freq, t, dur, vol, type='sawtooth') {
+  if (!AC || !MAST) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  const o2 = AC.createOscillator(), g2 = AC.createGain();
+  o.type = type; o.frequency.value = freq;
+  o2.type = type; o2.frequency.value = freq * 1.007;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + .02);
+  g.gain.setValueAtTime(vol * .75, t + dur * .5);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  g2.gain.value = vol * .35;
+  o.connect(g); o2.connect(g2);
+  if (RV) { g.connect(RV); g2.connect(RV); }
+  g.connect(MAST); g2.connect(MAST);
+  o.start(t); o.stop(t + dur + .05);
+  o2.start(t); o2.stop(t + dur + .05);
+}
+
+function schedMusic(t0) {
+  if (!AC) return;
+  const b = 60/112;
+  const D2=73.42, A2=110, D3=146.83, F3=174.61, G3=196,
+        A3=220, Bb3=233.08, C4=261.63, D4=293.66, Eb4=311.13;
+  // Bass ostinato
+  [[D2,0,b*1.8,.3],[D2,b*2,b*1.8,.28],[A2,b*4,b*1.8,.28],[D2,b*6,b*1.8,.3]]
+    .forEach(([f,td,dr,v]) => pNote(f, t0+td, dr, v, 'square'));
+  // Brass melody
+  [[D3,0,b*.35,.44],[D3,b*.5,b*.35,.4],[F3,b*1,b*.6,.47],[G3,b*1.75,b*.35,.38],
+   [A3,b*2,b*.5,.5],[Bb3,b*2.5,b*.35,.44],[A3,b*3,b*.7,.47],[G3,b*3.75,b*.35,.36],
+   [F3,b*4,b*.35,.4],[G3,b*4.5,b*.35,.38],[A3,b*5,b*.9,.49],[C4,b*6,b*.35,.46],
+   [D4,b*6.5,b*.5,.54],[Eb4,b*7,b*.35,.48],[D4,b*7.5,b*.45,.5]]
+    .forEach(([f,td,dr,v]) => pNote(f, t0+td, dr, v, 'sawtooth'));
+  // Counter line
+  [[A3,b*1,b*.28,.13],[G3,b*3,b*.28,.11],[A3,b*5.5,b*.28,.13],[C4,b*7,b*.28,.11]]
+    .forEach(([f,td,dr,v]) => pNote(f, t0+td, dr, v, 'triangle'));
+
+  const loopDur = b * 8;
+  musicTimer = setTimeout(() => schedMusic(t0 + loopDur), (loopDur - .15) * 1000);
+}
+
+function initAudio() {
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    MAST = AC.createGain(); MAST.gain.value = .35; MAST.connect(AC.destination);
+    RV = mkReverb(AC);
+    const rvg = AC.createGain(); rvg.gain.value = .25;
+    RV.connect(rvg); rvg.connect(MAST);
+    schedMusic(AC.currentTime + .1);
+  } catch(e) { console.warn('Audio unavailable', e); }
+}
+
+function thunder() {
+  if (!AC || !MAST) return;
+  try {
+    const ln = AC.sampleRate * 4;
+    const buf = AC.createBuffer(1, ln, AC.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < ln; i++) {
+      const env = i < AC.sampleRate * .04 ? i / (AC.sampleRate * .04) : Math.pow(1 - i/ln, 1.7);
+      d[i] = (Math.random() * 2 - 1) * env;
+    }
+    const src = AC.createBufferSource(); src.buffer = buf;
+    const flt = AC.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 260;
+    const g = AC.createGain(); g.gain.value = .62;
+    src.connect(flt); flt.connect(g); g.connect(MAST); src.start();
+  } catch(e) {}
+}
+
+function toggleMute() {
+  if (!AC) return;
+  muted = !muted;
+  MAST.gain.value = muted ? 0 : .35;
+  // swap icon visibility
+  const ico = document.getElementById('muteIcon');
+  if (muted) {
+    ico.innerHTML = `<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`;
+  } else {
+    ico.innerHTML = `<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>`;
+  }
+}
+
+// ═══════════════════════════════════
+//  GAME ENGINE
+// ═══════════════════════════════════
+const canvas = document.getElementById('gc');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+resize();
+window.addEventListener('resize', () => {
+  resize();
+  if (gameRunning) {
+    if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+    initWorld();
+    if (AC) schedMusic(AC.currentTime + .05);
+  }
+});
+
+// ── Controls ──
+const K = {};
+window.addEventListener('keydown', e => {
+  K[e.code] = true;
+  if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+});
+window.addEventListener('keyup', e => { K[e.code] = false; });
+
+const T = {L: false, R: false, J: false, G: false};
+function hold(id, key) {
+  const el = document.getElementById(id); if (!el) return;
+  ['touchstart','mousedown'].forEach(ev =>
+    el.addEventListener(ev, e => { T[key] = true; el.classList.add('active'); e.preventDefault(); }, {passive: false})
+  );
+  ['touchend','touchcancel','mouseup','mouseleave'].forEach(ev =>
+    el.addEventListener(ev, () => { T[key] = false; el.classList.remove('active'); })
+  );
+}
+hold('bl','L'); hold('br','R'); hold('bj','J'); hold('bg','G');
+const isMobile = /Mobi|Android|iPhone|iPad|Touch/i.test(navigator.userAgent) || ('ontouchstart' in window);
+
+// ── Constants ──
+const GF = .53, JV = -14.5, SPD = 4.5, WORLD_W = 9500;
+
+// ── World state ──
+let buildings = [], allWins = [], billboards = [], batSigBld = null;
+
+// FIX: buildSegs — properly caps segment heights so no negative h
+function buildSegs(bx, bw, bh) {
+  const segs = [];
+  const steps = 1 + Math.floor(Math.random() * 3);
+  const minSeg = 15;
+  // Ensure each non-last segment leaves at least minSeg for the last
+  const budget = bh - minSeg * steps;
+  let y = H - bh, w = bw, done = 0;
+
+  for (let s = 0; s < steps; s++) {
+    let sh;
+    if (s === steps - 1) {
+      sh = Math.max(minSeg, bh - done);
+    } else {
+      const remaining = steps - s - 1;
+      const maxAlloc = Math.max(minSeg, (bh - done) - minSeg * remaining);
+      sh = Math.max(minSeg, Math.min(maxAlloc, 25 + Math.floor(Math.random() * 75)));
+    }
+    segs.push({ x: bx + (bw - w) / 2, y, w: Math.max(10, w), h: sh });
+    done += sh; y += sh;
+    w = Math.max(48, w * (.62 + Math.random() * .22));
+  }
+  return segs;
+}
+
+function genBuildings() {
+  buildings = []; allWins = []; billboards = []; batSigBld = null;
+
+  // Starter platform
+  buildings.push({ segs: [{x:0, y:H-210, w:280, h:210}], top: H-210, x:0, w:280 });
+
+  let cx = 280;
+  const bbMsgs = [
+    { l1:"KAUSTUBH'S 4th", l2:"BIRTHDAY",         l3:"YOU'RE INVITED",    c:'#ffe066' },
+    { l1:"BRIGADE",         l2:"CORNERSTONE UTOPIA",l3:"CLUBHOUSE · 5 PM", c:'#ff5050' },
+    { l1:"GOTHAM CITY",     l2:"WELCOMES ALL",      l3:"LITTLE HEROES",    c:'#ffe066' },
+    { l1:"BATMAN SAYS",     l2:"SEE YOU THERE",     l3:"BE THE HERO",       c:'#ff9933' },
+  ];
+
+  for (let i = 0; i < 30; i++) {
+    cx += 58 + Math.random() * 92;
+    const bw = 80 + Math.random() * 155;
+    const bh = Math.max(80, Math.min(H * .7, 140 + Math.random() * 390));
+    const top = H - bh;
+    const segs = buildSegs(cx, bw, bh);
+    const b = { segs, top, x: cx, w: bw };
+    buildings.push(b);
+
+    // Windows on each segment
+    segs.forEach(sg => {
+      if (sg.h < 20) return; // skip tiny segments
+      const cols = Math.max(1, Math.floor((sg.w - 12) / 26));
+      const rows = Math.max(1, Math.floor((sg.h - 10) / 32));
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        if (Math.random() > .38) allWins.push({
+          x: sg.x + 6 + c * 26,
+          y: sg.y + 8 + r * 32,
+          lit: Math.random() > .28,
+          flk: Math.random() > .82,
+          t: Math.random() * 400
+        });
+      }
+    });
+
+    // Billboard (max 4, on tall buildings with wide enough top segment)
+    const ts = segs[0];
+    if (bh > 260 && ts.w > 55 && Math.random() > .6 && billboards.length < 4) {
+      const bw2 = Math.max(10, ts.w - 8);
+      const bh2 = Math.min(62, Math.max(20, ts.h * .4));
+      billboards.push({
+        x: ts.x + 4, y: ts.y + 10,
+        w: bw2, h: bh2,
+        msg: bbMsgs[billboards.length]
+      });
+    }
+
+    if (i === 18 && !batSigBld) batSigBld = b;
+    cx += bw;
+  }
+
+  // End platform
+  buildings.push({ segs: [{x:cx+50, y:H-190, w:300, h:190}], top:H-190, x:cx+50, w:300 });
+  return cx + 360;
+}
+
+// ── Parallax objects ──
+let stars = [], clouds = [], batSigns = [], moonX = 0, moonY = 0;
+function initParallax() {
+  stars = Array.from({length: 44}, () => ({
+    x: Math.random() * WORLD_W * 1.3,
+    y: Math.random() * (H * .5),
+    r: .4 + Math.random() * 1.1,
+    ph: Math.random() * 6.28
+  }));
+  clouds = Array.from({length: 13}, () => ({
+    x: Math.random() * WORLD_W,
+    y: 42 + Math.random() * (H * .28),
+    w: 120 + Math.random() * 230,
+    layer: Math.random() > .5 ? 1 : 0,
+    spd: .05 + Math.random() * .13
+  }));
+  batSigns = Array.from({length: 6}, () => ({
+    x: 500 + Math.random() * WORLD_W * .85,
+    y: 52 + Math.random() * (H * .2),
+    sz: 16 + Math.random() * 28,
+    ph: Math.random() * 6.28
+  }));
+  moonX = WORLD_W * .7; moonY = H * .1;
+}
+
+// ── Lightning ──
+let ltng = { on:false, alpha:0, next:400+Math.random()*520, timer:0, pts:[] };
+
+// Iterative bolt point generation (no recursion risk)
+function makeBolt(x0, y0, x1, y1) {
+  const pts = [[x0, y0]];
+  const stack = [[x0, y0, x1, y1]];
+  let safety = 0;
+  while (stack.length && safety++ < 200) {
+    const [ax, ay, bx2, by2] = stack.pop();
+    if (Math.abs(by2 - ay) < 18) { pts.push([bx2, by2]); continue; }
+    const mx = (ax + bx2) / 2 + (Math.random() - .5) * 55;
+    const my = (ay + by2) / 2;
+    stack.push([mx, my, bx2, by2]);
+    stack.push([ax, ay, mx, my]);
+  }
+  return pts;
+}
+
+function trigLtng() {
+  const bx = W * .2 + Math.random() * W * .6;
+  ltng.pts = makeBolt(bx, 0, bx + (Math.random() - .5) * 110, H * .5);
+  ltng.on = true; ltng.alpha = 1.3;
+  setTimeout(() => thunder(), 660 + Math.random() * 820);
+}
+
+// ── Player ──
+let P, cam, G;
+function initPlayer() {
+  const sb = buildings[0];
+  P = {
+    x: sb.x + sb.w/2 - 14, y: sb.top - 62,
+    vx: 0, vy: 0, w: 28, h: 62,
+    onGround: false, facing: 1,
+    state: 'idle', frame: 0, ft: 0,
+    jp: false, gp: false
+  };
+  cam = { x: 0 };
+  G = { on:false, phase:'none', wx:0, wy:0, t:0 }; // world coords
+}
+
+function getFloor(x, w) {
+  let best = H + 999;
+  buildings.forEach(b => {
+    const ts = b.segs[0];
+    if (x + w - 3 > ts.x && x + 3 < ts.x + ts.w && ts.y > P.y + P.h - 14)
+      best = Math.min(best, ts.y);
+  });
+  return best;
+}
+
+function findGrapTgt() {
+  const px = P.x + P.w/2;
+  let best = null, bd = Infinity;
+  buildings.forEach(b => {
+    const ts = b.segs[0];
+    if (ts.y < P.y) {
+      const clx = Math.max(ts.x + 8, Math.min(ts.x + ts.w - 8, px));
+      const d = Math.hypot(clx - px, ts.y - P.y);
+      if (d < 500 && d < bd) { bd = d; best = {x: clx, y: ts.y}; }
+    }
+  });
+  return best;
+}
+
+// ── Batman sprite ──
+function drawBatman() {
+  const sx = P.x - cam.x, sy = P.y;
+  const cx = sx + P.w/2, by = sy + P.h;
+  const s = P.state, fr = P.frame;
+
+  ctx.save();
+  if (P.facing === -1) { ctx.translate(2*cx, 0); ctx.scale(-1, 1); }
+
+  const ws = s === 'walk' ? Math.sin(fr * .5) * 9 : 0;
+
+  // ── Cape ──
+  ctx.fillStyle = '#040000';
+  if (s === 'jump' || s === 'fall' || s === 'grapple') {
+    ctx.beginPath();
+    ctx.moveTo(cx, by-52);
+    ctx.bezierCurveTo(cx-16, by-57, cx-52, by-37, cx-68, by-9);
+    ctx.bezierCurveTo(cx-64, by+3,  cx-42, by+8,  cx-20, by+3);
+    ctx.lineTo(cx, by-12);
+    ctx.lineTo(cx+20, by+3);
+    ctx.bezierCurveTo(cx+42, by+8,  cx+64, by+3,  cx+68, by-9);
+    ctx.bezierCurveTo(cx+52, by-37, cx+16, by-57, cx, by-52);
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(cx-9, by-52);
+    ctx.bezierCurveTo(cx-24, by-39+ws*.35, cx-34, by-9, cx-26, by+4);
+    ctx.lineTo(cx+4, by+4);
+    ctx.lineTo(cx+4, by-12);
+    ctx.bezierCurveTo(cx+11, by-38, cx+8, by-52, cx-9, by-52);
+    ctx.fill();
+  }
+
+  // ── Legs ──
+  ctx.fillStyle = '#040000';
+  if (s === 'walk') {
+    const la = Math.sin(fr * .5) * 13;
+    ctx.fillRect(cx-13, by-22, 9, 22); ctx.fillRect(cx+4, by-22, 9, 22);
+    ctx.fillRect(cx-15+la*.14, by-2, 12, 5); ctx.fillRect(cx+4-la*.14, by-2, 12, 5);
+  } else if (s === 'jump' || s === 'fall') {
+    ctx.fillRect(cx-14, by-22, 10, 22); ctx.fillRect(cx+4, by-22, 10, 22);
+    ctx.fillRect(cx-16, by-2, 12, 5);  ctx.fillRect(cx+4, by-2, 12, 5);
+  } else {
+    ctx.fillRect(cx-12, by-22, 9, 22); ctx.fillRect(cx+3, by-22, 9, 22);
+    ctx.fillRect(cx-14, by-2, 11, 5);  ctx.fillRect(cx+3, by-2, 11, 5);
+  }
+
+  // ── Torso (angular) ──
+  ctx.fillStyle = '#040000';
+  ctx.beginPath();
+  ctx.moveTo(cx-15, by-22); ctx.lineTo(cx+15, by-22);
+  ctx.lineTo(cx+12, by-52); ctx.lineTo(cx-12, by-52);
+  ctx.fill();
+
+  // ── Belt ──
+  ctx.fillStyle = '#b89000'; ctx.fillRect(cx-13, by-27, 26, 5);
+  ctx.fillStyle = '#ffe066'; ctx.fillRect(cx-5, by-28, 10, 7);
+  ctx.fillStyle = '#a07800';
+  [-9,-4,5,10].forEach(ox => ctx.fillRect(cx+ox-1, by-27, 3, 4));
+
+  // ── Arms ──
+  ctx.fillStyle = '#040000';
+  if (s === 'grapple') {
+    ctx.fillRect(cx+8, by-53, 9, 25);
+    ctx.fillStyle = '#ffe066';
+    ctx.beginPath(); ctx.arc(cx+12, by-55, 5.5, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#040000'; ctx.fillRect(cx-18, by-43, 9, 16);
+  } else if (s === 'walk') {
+    const aa = Math.sin(fr * .5) * 12;
+    ctx.fillRect(cx-21, by-48+aa, 9, 20);
+    ctx.fillRect(cx+12, by-48-aa, 9, 20);
+  } else {
+    ctx.fillRect(cx-20, by-48, 9, 20);
+    ctx.fillRect(cx+11, by-48, 9, 20);
+  }
+
+  // ── Head (angular cowl) ──
+  ctx.fillStyle = '#040000';
+  ctx.beginPath();
+  ctx.moveTo(cx-11, by-52); ctx.lineTo(cx+11, by-52);
+  ctx.lineTo(cx+9,  by-67); ctx.lineTo(cx,    by-69);
+  ctx.lineTo(cx-9,  by-67); ctx.fill();
+
+  // ── Ears (sharp) ──
+  ctx.beginPath(); ctx.moveTo(cx-9, by-65); ctx.lineTo(cx-17, by-87); ctx.lineTo(cx-2, by-66); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx+9, by-65); ctx.lineTo(cx+17, by-87); ctx.lineTo(cx+2, by-66); ctx.fill();
+
+  // ── Eyes (white angular slits) ──
+  ctx.fillStyle = 'rgba(255,255,255,.93)';
+  ctx.beginPath(); ctx.moveTo(cx-9,by-64); ctx.lineTo(cx-2,by-67); ctx.lineTo(cx-1,by-61); ctx.lineTo(cx-9,by-61); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx+9,by-64); ctx.lineTo(cx+2,by-67); ctx.lineTo(cx+1,by-61); ctx.lineTo(cx+9,by-61); ctx.fill();
+
+  ctx.restore();
+}
+
+// ── Grapple rope ──
+function drawGrapple() {
+  if (!G.on) return;
+  const fx = P.x + P.w/2 - cam.x, fy = P.y + 16;
+  let tx, ty;
+  if (G.phase === 'shoot') {
+    // Interpolate from player (screen) to target (world->screen)
+    const twx = G.wx - cam.x;
+    tx = fx + (twx - fx) * G.t;
+    ty = fy + (G.wy  - fy) * G.t;
+  } else {
+    tx = G.wx - cam.x; ty = G.wy;
+  }
+  ctx.save();
+  ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2.5;
+  ctx.shadowColor = '#ffcc00'; ctx.shadowBlur = 10;
+  ctx.setLineDash([7, 5]);
+  ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(tx, ty); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#ffe066'; ctx.shadowBlur = 18;
+  ctx.beginPath(); ctx.arc(tx, ty, 5.5, 0, 6.28); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// ── Bat Signal ──
+let bsA = 0, bsDir = 1;
+function drawBatSignal() {
+  if (!batSigBld) return;
+  const bx = batSigBld.x + batSigBld.w/2 - cam.x * .05;
+  const groundY = H - 2, targetY = H * .07;
+  bsA += bsDir * .005;
+  if (bsA > 1) { bsA = 1; bsDir = -1; }
+  if (bsA < .28) { bsA = .28; bsDir = 1; }
+
+  ctx.save();
+
+  // Light cone
+  const coneW = 168;
+  const cg = ctx.createLinearGradient(bx, groundY, bx, targetY);
+  cg.addColorStop(0,   'rgba(255,210,70,0)');
+  cg.addColorStop(.28, `rgba(255,195,55,${bsA * .07})`);
+  cg.addColorStop(.82, `rgba(255,185,40,${bsA * .17})`);
+  cg.addColorStop(1,   `rgba(255,200,50,${bsA * .23})`);
+  ctx.beginPath();
+  ctx.moveTo(bx-14, groundY); ctx.lineTo(bx-coneW, targetY);
+  ctx.lineTo(bx+coneW, targetY); ctx.lineTo(bx+14, groundY);
+  ctx.fillStyle = cg; ctx.fill();
+
+  // Signal circle glow
+  const cr = coneW * .72;
+  const sg = ctx.createRadialGradient(bx, targetY, cr * .04, bx, targetY, cr);
+  sg.addColorStop(0,   `rgba(255,215,72,${bsA * .52})`);
+  sg.addColorStop(.65, `rgba(255,150,25,${bsA * .17})`);
+  sg.addColorStop(1,   'rgba(255,80,0,0)');
+  ctx.beginPath(); ctx.arc(bx, targetY, cr, 0, 6.28);
+  ctx.fillStyle = sg; ctx.fill();
+
+  // Bat silhouette inside circle
+  batPath(ctx, bx, targetY + 11, cr * .92, bsA * .9, '#040000');
+
+  ctx.restore();
+
+  // Text below signal
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.font = `bold ${Math.max(10, Math.min(18, W/34))}px "Cinzel Decorative",serif`;
+  ctx.fillStyle = `rgba(255,215,70,${bsA * .98})`;
+  ctx.shadowColor = '#ff8800'; ctx.shadowBlur = 20;
+  ctx.fillText("KAUSTUBH'S 4th BIRTHDAY", bx, targetY + cr + 34);
+  ctx.font = `${Math.max(8, Math.min(11, W/54))}px "Cinzel",serif`;
+  ctx.fillStyle = `rgba(255,195,100,${bsA * .78})`;
+  ctx.shadowBlur = 10;
+  ctx.fillText("BRIGADE CORNERSTONE UTOPIA  ·  CLUBHOUSE  ·  5 PM ONWARDS", bx, targetY + cr + 52);
+  ctx.shadowBlur = 0; ctx.textAlign = 'left';
+  ctx.restore();
+}
+
+// ── Billboards ──
+let bbState = [];
+function initBBState() { bbState = billboards.map(() => ({t: Math.random() * 200, on: true})); }
+
+function drawBillboards() {
+  billboards.forEach((bb, i) => {
+    const bx = bb.x - cam.x;
+    if (bx < -bb.w - 10 || bx > W + 10 || bb.w < 12 || bb.h < 12) return;
+
+    const bf = bbState[i] || {on:true, t:0};
+    bf.t = (bf.t || 0) + 1;
+    if (bf.t % 170 < 3) bf.on = !bf.on;
+
+    // Board background
+    ctx.fillStyle = '#050000';
+    ctx.fillRect(bx - 2, bb.y - 2, bb.w + 4, bb.h + 4);
+
+    // Border
+    ctx.shadowColor = bb.msg.c;
+    ctx.shadowBlur = bf.on ? 13 : 0;
+    ctx.strokeStyle = bf.on ? bb.msg.c : 'rgba(70,25,0,.3)';
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(bx, bb.y, bb.w, bb.h);
+    ctx.shadowBlur = 0;
+
+    if (!bf.on) return;
+
+    // Text — 3 lines
+    const fh1 = Math.max(7, Math.min(10, bb.w / 11));
+    const fh2 = Math.max(8, Math.min(12, bb.w / 9));
+    const lhA = bb.h * .3;
+    ctx.textAlign = 'center';
+    ctx.shadowColor = bb.msg.c; ctx.shadowBlur = 10;
+
+    ctx.font = `bold ${fh1}px "Cinzel",serif`;
+    ctx.fillStyle = bb.msg.c;
+    ctx.fillText(bb.msg.l1, bx + bb.w/2, bb.y + lhA * .85);
+
+    ctx.font = `bold ${fh2}px "Cinzel Decorative",serif`;
+    ctx.fillText(bb.msg.l2, bx + bb.w/2, bb.y + lhA * 1.9);
+
+    ctx.font = `${fh1 * .85}px "Cinzel",serif`;
+    ctx.fillStyle = 'rgba(255,255,255,.78)';
+    ctx.fillText(bb.msg.l3, bx + bb.w/2, bb.y + lhA * 2.8);
+
+    ctx.shadowBlur = 0; ctx.textAlign = 'left';
+  });
+}
+
+// ── Cloud (separate fills, no connecting lines) ──
+function drawCloud(cx, cy, cw, al) {
+  const r = cw * .13;
+  ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = 'rgba(6,1,1,.86)';
+  // Three separate ellipses filled individually
+  ctx.beginPath(); ctx.ellipse(cx, cy, cw*.46, r*1.1, 0, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx - cw*.2, cy + r*.5, cw*.2, r*.8, 0, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + cw*.2, cy + r*.36, cw*.25, r*.9, 0, 0, 6.28); ctx.fill();
+  ctx.restore();
+}
+
+// ── Lightning ──
+function drawLightning() {
+  if (!ltng.on || ltng.pts.length < 2) return;
+  const a = Math.max(0, ltng.alpha);
+  ctx.fillStyle = `rgba(215,195,255,${a * .15})`; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.strokeStyle = `rgba(235,215,255,${a * .88})`; ctx.lineWidth = 2.8;
+  ctx.shadowColor = '#ede0ff'; ctx.shadowBlur = 22;
+  ctx.beginPath();
+  ltng.pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+  ctx.stroke();
+  ctx.lineWidth = 1; ctx.strokeStyle = `rgba(255,255,255,${a * .62})`; ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// ── Roof details ──
+let tick = 0;
+function roofDetail(b, bsx) {
+  const ts = b.segs[0];
+  const tx = bsx + (ts.x - b.x), ty = ts.y, tw = ts.w;
+  if (tw < 10) return;
+  ctx.fillStyle = '#030000';
+
+  // Antenna
+  if (tw > 52) {
+    const ax = tx + tw * .26;
+    ctx.fillRect(ax-1, ty-28, 2, 28);
+    ctx.fillRect(ax-7, ty-24, 14, 2);
+    ctx.fillRect(ax-4, ty-18, 8, 2);
+    // Blinking beacon
+    if ((tick % 90) < 45) {
+      ctx.fillStyle = 'rgba(255,40,40,.72)';
+      ctx.beginPath(); ctx.arc(ax, ty-30, 2.5, 0, 6.28); ctx.fill();
+      ctx.fillStyle = '#030000';
+    }
+  }
+
+  // Water tower
+  if (tw > 105 && b.segs.length > 1) {
+    const wtx = tx + tw * .66, wty = ty;
+    ctx.fillRect(wtx-6, wty-20, 12, 20);
+    ctx.beginPath();
+    ctx.moveTo(wtx-10, wty-20); ctx.lineTo(wtx+10, wty-20);
+    ctx.lineTo(wtx+7,  wty-38); ctx.lineTo(wtx-7,  wty-38);
+    ctx.fill();
+    ctx.fillRect(wtx-9, wty-4, 2, 8); ctx.fillRect(wtx+7, wty-4, 2, 8);
+  }
+
+  // Chimney
+  if (tw > 72) ctx.fillRect(tx + tw*.45 - 3, ty-16, 6, 16);
+
+  // Gothic spire
+  if (tw > 130 && b.segs.length >= 3) {
+    const spx = tx + tw/2;
+    ctx.beginPath();
+    ctx.moveTo(spx-4, ty); ctx.lineTo(spx+4, ty); ctx.lineTo(spx, ty-40);
+    ctx.fill();
+  }
+}
+
+// ════════════════════════
+//  RENDER
+// ════════════════════════
+function render() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Sky — deep TAS crimson
+  const skyG = ctx.createLinearGradient(0, 0, 0, H);
+  skyG.addColorStop(0,   '#080002');
+  skyG.addColorStop(.3,  '#210007');
+  skyG.addColorStop(.58, '#320008');
+  skyG.addColorStop(.8,  '#140003');
+  skyG.addColorStop(1,   '#040000');
+  ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, H);
+
+  // Horizon glow
+  const hg = ctx.createLinearGradient(0, H*.52, 0, H*.88);
+  hg.addColorStop(0,   'transparent');
+  hg.addColorStop(.5,  'rgba(65,11,0,.18)');
+  hg.addColorStop(1,   'transparent');
+  ctx.fillStyle = hg; ctx.fillRect(0, H*.52, W, H*.36);
+
+  // ── Stars (sparse, parallax .04) ──
+  stars.forEach(s => {
+    const sx = (s.x - cam.x * .04 + W * 8) % (W + 24) - 4;
+    const a = .08 + .35 * Math.abs(Math.sin(s.ph + tick * .02));
+    ctx.fillStyle = `rgba(255,230,168,${a})`;
+    ctx.beginPath(); ctx.arc(sx, s.y, s.r, 0, 6.28); ctx.fill();
+  });
+
+  // ── Moon (parallax .015) ──
+  const mx = moonX - cam.x * .015, my = moonY, mr = 68;
+  const mg = ctx.createRadialGradient(mx, my, mr*.32, mx, my, mr*3.8);
+  mg.addColorStop(0, 'rgba(255,205,58,.16)'); mg.addColorStop(1, 'transparent');
+  ctx.fillStyle = mg; ctx.fillRect(mx - mr*4, my - mr*4, mr*8, mr*8);
+  const moG = ctx.createRadialGradient(mx - mr*.18, my - mr*.18, mr*.08, mx, my, mr);
+  moG.addColorStop(0, '#eece52'); moG.addColorStop(.7, '#d2ae28'); moG.addColorStop(1, '#bc9a18');
+  ctx.fillStyle = moG; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.28); ctx.fill();
+  // Craters
+  [[mx-22,my-17,13,.13],[mx+28,my+22,9,.1],[mx-5,my+29,7,.12],[mx+13,my-31,5,.09]]
+    .forEach(([cx2,cy2,cr,al]) => {
+      ctx.fillStyle = `rgba(0,0,0,${al})`;
+      ctx.beginPath(); ctx.arc(cx2, cy2, cr, 0, 6.28); ctx.fill();
+    });
+
+  // ── Bat symbols in sky (parallax .06) ──
+  batSigns.forEach(b => {
+    const bsx = b.x - cam.x * .06;
+    if (bsx < -90 || bsx > W+90) return;
+    const a = .03 + .08 * Math.abs(Math.sin(b.ph + tick * .015));
+    batPath(ctx, bsx, b.y, b.sz, a, '#a08000');
+  });
+
+  // ── Clouds ──
+  clouds.forEach(c => {
+    c.x -= c.spd;
+    const cx2 = c.x - cam.x * (c.layer === 0 ? .09 : .21);
+    if (cx2 > -c.w && cx2 < W + c.w)
+      drawCloud(cx2, c.y, c.w, c.layer === 0 ? .4 : .62);
+  });
+
+  // ── Bat signal ──
+  drawBatSignal();
+
+  // ── Buildings ──
+  buildings.forEach(b => {
+    const bsx = b.x - cam.x;
+    if (bsx > W + 30 || bsx + b.w < -30) return;
+    b.segs.forEach(sg => {
+      const sx = sg.x - cam.x;
+      ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.fillRect(sx+5, sg.y+4, sg.w, sg.h);
+      ctx.fillStyle = '#040000'; ctx.fillRect(sx, sg.y, sg.w, sg.h);
+      ctx.strokeStyle = 'rgba(88,10,0,.22)'; ctx.lineWidth = 1;
+      ctx.strokeRect(sx, sg.y, sg.w, sg.h);
+    });
+    roofDetail(b, bsx);
+  });
+
+  // ── Windows ──
+  ctx.shadowBlur = 0; // ensure clean state going in
+  allWins.forEach(w => {
+    w.t++;
+    const wx = w.x - cam.x;
+    if (wx < -30 || wx > W + 30) return;
+    if (w.flk && w.t % 188 < 5) {
+      ctx.shadowBlur = 0; return; // FIX: reset shadow before skip
+    }
+    if (w.lit) {
+      const fv = w.flk ? (Math.sin(w.t * .07) > .2 ? .9 : .46) : .9;
+      ctx.shadowColor = 'rgba(255,188,48,.8)'; ctx.shadowBlur = 13;
+      ctx.fillStyle = `rgba(255,${180+Math.floor(Math.sin(w.t*.04)*18)},50,${fv})`;
+    } else {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(15,3,0,.74)';
+    }
+    ctx.fillRect(wx, w.y, 15, 19);
+    ctx.shadowBlur = 0; // FIX: always reset after each window
+    if (w.lit) {
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.fillRect(wx+7, w.y, 1, 19);
+      ctx.fillRect(wx, w.y+9, 15, 1);
+    }
+  });
+
+  // ── Billboards ──
+  drawBillboards();
+
+  // ── Grapple ──
+  drawGrapple();
+
+  // ── Batman ──
+  drawBatman();
+
+  // ── Lightning ──
+  drawLightning();
+
+  // ── HUD bar ──
+  ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillRect(0, 0, W, 42);
+  ctx.strokeStyle = 'rgba(190,125,0,.18)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, 42); ctx.lineTo(W, 42); ctx.stroke();
+  ctx.textAlign = 'center';
+  const hudFS = Math.max(9, Math.min(11, W/46));
+  ctx.font = `bold ${hudFS}px "Cinzel",serif`;
+  ctx.fillStyle = 'rgba(188,142,38,.88)';
+  ctx.shadowColor = '#994400'; ctx.shadowBlur = 8;
+  ctx.fillText(
+    "Kaustubh's 4th Birthday  ·  Brigade Cornerstone Utopia, Clubhouse  ·  5 PM Onwards",
+    W/2, 27
+  );
+  ctx.shadowBlur = 0; ctx.textAlign = 'left';
+}
+
+// ════════════════════════
+//  UPDATE
+// ════════════════════════
+let gameRunning = false, worldLen = 0;
+
+function update() {
+  tick++;
+  P.ft++; if (P.ft > 6) { P.frame++; P.ft = 0; }
+
+  const lf = K['ArrowLeft']  || K['KeyA'] || T.L;
+  const rt = K['ArrowRight'] || K['KeyD'] || T.R;
+  const jp = K['ArrowUp']    || K['Space']|| K['KeyW'] || T.J;
+  const gk = K['KeyG']       || T.G;
+
+  // Horizontal movement
+  if (lf)      { P.vx = -SPD; P.facing = -1; }
+  else if (rt) { P.vx =  SPD; P.facing =  1; }
+  else { P.vx *= .72; if (Math.abs(P.vx) < .15) P.vx = 0; }
+
+  // Jump
+  if (jp && !P.jp && P.onGround) { P.vy = JV; P.onGround = false; P.jp = true; }
+  if (!jp) P.jp = false;
+
+  // Grapple fire
+  if (gk && !P.gp && !P.onGround && !G.on) {
+    const tgt = findGrapTgt();
+    if (tgt) G = { on:true, phase:'shoot', wx:tgt.x, wy:tgt.y, t:0 };
+    P.gp = true;
+  }
+  if (!gk) P.gp = false;
+
+  // Auto-grapple when falling fast
+  if (P.vy > 14 && !G.on && !P.onGround) {
+    const tgt = findGrapTgt();
+    if (tgt) G = { on:true, phase:'shoot', wx:tgt.x, wy:tgt.y, t:0 };
+  }
+
+  // Grapple physics (all in world-space)
+  if (G.on) {
+    if (G.phase === 'shoot') {
+      G.t += .085; if (G.t >= 1) { G.t = 1; G.phase = 'pull'; }
+    } else {
+      // Pull Batman toward (G.wx, G.wy) — both world coordinates
+      const dx = G.wx - (P.x + P.w/2);
+      const dy = G.wy - (P.y + 10);
+      const dist = Math.hypot(dx, dy);
+      if (dist < 18) {
+        // Snap to roof
+        P.y = G.wy - P.h; P.vy = 0; P.vx *= .25;
+        P.onGround = true; G = {on:false, phase:'none', wx:0, wy:0, t:0};
+      } else {
+        const spd = Math.min(13, dist * .22);
+        P.vx = dx / dist * spd; // Correct: pulls TOWARD target
+        P.vy = dy / dist * spd;
+      }
+    }
+  }
+
+  // Gravity (skip during grapple pull)
+  if (!(G.on && G.phase === 'pull')) P.vy += GF;
+
+  // Move
+  P.x += P.vx; P.y += P.vy;
+  P.x = Math.max(0, Math.min(worldLen - P.w, P.x));
+
+  // Floor collision
+  P.onGround = false;
+  const fl = getFloor(P.x, P.w);
+  if (P.y + P.h >= fl && P.vy >= 0 && !(G.on && G.phase === 'pull')) {
+    P.y = fl - P.h; P.vy = 0; P.onGround = true;
+    if (G.on) G = {on:false, phase:'none', wx:0, wy:0, t:0};
+  }
+
+  // Fell off world → respawn
+  if (P.y > H + 220) {
+    const sb = buildings[0];
+    P.x = sb.x + sb.w/2 - P.w/2; P.y = sb.top - P.h;
+    P.vx = 0; P.vy = 0;
+    G = {on:false, phase:'none', wx:0, wy:0, t:0};
+  }
+
+  // State
+  if (G.on) P.state = 'grapple';
+  else if (!P.onGround) P.state = P.vy < 0 ? 'jump' : 'fall';
+  else if (Math.abs(P.vx) > .4) P.state = 'walk';
+  else P.state = 'idle';
+
+  // Camera smooth follow
+  const tcx = P.x - W * .38;
+  cam.x += (tcx - cam.x) * .085;
+  cam.x = Math.max(0, Math.min(worldLen - W, cam.x));
+
+  // Parallax phase updates
+  stars.forEach(s => s.ph += .004);
+  batSigns.forEach(b => b.ph += .013);
+
+  // Lightning timing
+  ltng.timer++;
+  if (ltng.timer > ltng.next) {
+    trigLtng(); ltng.timer = 0; ltng.next = 370 + Math.random() * 560;
+  }
+  if (ltng.on) { ltng.alpha -= .052; if (ltng.alpha <= 0) { ltng.on = false; ltng.alpha = 0; } }
+}
+
+function loop() { if (!gameRunning) return; update(); render(); requestAnimationFrame(loop); }
+
+function initWorld() {
+  worldLen = genBuildings();
+  initParallax(); initPlayer(); initBBState();
+}
+
+// ── Start ──
+document.getElementById('play-btn').addEventListener('click', () => {
+  iRun = false;
+  document.getElementById('intro').style.display = 'none';
+  if (isMobile) {
+    document.getElementById('ctrls').classList.add('show');
+    document.getElementById('hint').style.bottom = '150px';
+  }
+  document.getElementById('hint').style.display = 'block';
+  document.getElementById('muteBtn').classList.add('show');
+  initAudio();
+  initWorld();
+  gameRunning = true;
+  requestAnimationFrame(loop);
+  setTimeout(() => document.getElementById('hint').style.display = 'none', 9000);
+});
+
+document.getElementById('muteBtn').addEventListener('click', toggleMute);
+
+// iOS audio resume
+document.addEventListener('touchstart', () => {
+  if (AC && AC.state === 'suspended') AC.resume();
+}, {once: true});
+</script>
+</body>
+</html>
